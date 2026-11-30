@@ -294,11 +294,6 @@
       </div>
     </noscript>
 
-    <!-- 6-Section Live Health Bento Strip -->
-    <section aria-label="Section readiness overview" class="mt-5 no-print">
-      <div id="health-bento-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
-    </section>
-
     <!-- Project Metadata Panel -->
     <section aria-label="Project details" class="mt-5 bg-white/95 backdrop-blur-sm rounded-2xl border border-[#9398a0]/30 shadow-xs overflow-hidden">
       <button
@@ -766,60 +761,6 @@
         }
       }
 
-      function renderHealthBento() {
-        const grid = document.getElementById('health-bento-grid');
-        const miniCircumference = 75.4;
-
-        grid.innerHTML = CHECKLIST_SECTIONS.map((sec, idx) => {
-          const done = sec.items.filter((i) => Boolean(state.checked[i.id])).length;
-          const total = sec.items.length;
-          const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-          const offset = miniCircumference - (pct / 100) * miniCircumference;
-          const isComplete = done === total;
-          const isFocused = state.viewMode === 'focus' && state.activeFocusIndex === idx;
-
-          return `
-            <button
-              type="button"
-              data-jump-idx="${idx}"
-              data-jump="${sec.id}"
-              class="health-tile text-left bg-white/95 backdrop-blur-sm rounded-2xl border p-3.5 flex items-center gap-3 ${
-                isFocused
-                  ? 'border-[#353535] ring-2 ring-[#de424a]/30 shadow-sm'
-                  : isComplete
-                  ? 'border-[#353535]/70'
-                  : 'border-[#9398a0]/30'
-              }"
-            >
-              <div class="relative w-9 h-9 shrink-0">
-                <svg class="w-9 h-9 -rotate-90" viewBox="0 0 32 32">
-                  <circle cx="16" cy="16" r="12" fill="none" stroke="rgba(147,152,160,0.22)" stroke-width="3.5"></circle>
-                  <circle
-                    class="ring-progress"
-                    cx="16" cy="16" r="12"
-                    fill="none"
-                    stroke="${isComplete ? '#353535' : '#de424a'}"
-                    stroke-width="3.5"
-                    stroke-linecap="round"
-                    stroke-dasharray="${miniCircumference}"
-                    stroke-dashoffset="${offset}"
-                  ></circle>
-                </svg>
-                <span class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-[#353535] tabular-nums">
-                  ${sec.number}
-                </span>
-              </div>
-              <div class="min-w-0">
-                <span class="block text-xs font-bold text-[#353535] truncate">${escapeHtml(sec.shortLabel)}</span>
-                <span class="block text-[11px] font-medium ${isComplete ? 'text-[#353535]' : 'text-[#9398a0]'} tabular-nums">
-                  ${done}/${total} ${isComplete ? '✓' : ''}
-                </span>
-              </div>
-            </button>
-          `;
-        }).join('');
-      }
-
       function updateViewModeUI() {
         document.querySelectorAll('.view-mode-btn').forEach((btn) => {
           const active = btn.getAttribute('data-view-mode') === state.viewMode;
@@ -1020,7 +961,6 @@
         container.innerHTML = html;
         emptyState.classList.toggle('hidden', visibleTotal > 0);
         updateProgressUI();
-        renderHealthBento();
         updateViewModeUI();
 
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -1152,28 +1092,6 @@
           const id = noteInput.getAttribute('data-note-input');
           state.notes[id] = noteInput.value;
           saveState();
-        });
-
-        // Bento health tile jump / focus
-        document.getElementById('health-bento-grid').addEventListener('click', (e) => {
-          const tile = e.target.closest('[data-jump]');
-          if (!tile) return;
-          const secId = tile.getAttribute('data-jump');
-          const idx = Number(tile.getAttribute('data-jump-idx') || 0);
-          if (state.viewMode === 'focus') {
-            state.activeFocusIndex = idx;
-            renderChecklist();
-            return;
-          }
-          if (state.collapsed[secId]) {
-            state.collapsed[secId] = false;
-            saveState();
-            renderChecklist();
-          }
-          const target = document.getElementById(secId);
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
         });
 
         // View mode switch (All vs Step-by-Step Focus)
@@ -1321,3 +1239,4 @@
   </script>
 </body>
 </html>
+
